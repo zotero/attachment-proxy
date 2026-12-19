@@ -127,6 +127,15 @@ function getRedactedURL(ctx) {
 	return url;
 }
 
+/**
+ * With `?download=1`, ask the browser to save the file rather than display it.
+ */
+function setDownloadDisposition(ctx, filename) {
+	if (ctx.query.download === '1') {
+		ctx.attachment(filename);
+	}
+}
+
 function getIP(ctx) {
 	var remoteAddress = ctx.ip;
 	if (remoteAddress.startsWith('::ffff:')) {
@@ -243,6 +252,7 @@ router.get('/:payload/:signature/:filename', async function (ctx) {
 			}
 			throw e;
 		}
+		setDownloadDisposition(ctx, filename);
 		// Guess content-type
 		ctx.type = mime.getType(filename);
 		ctx.body = stream;
@@ -264,6 +274,7 @@ router.get('/:payload/:signature/:filename', async function (ctx) {
 			}
 			throw e;
 		}
+		setDownloadDisposition(ctx, filename);
 		if (payload.contentType) {
 			let type = payload.contentType;
 			if (payload.charset) {
